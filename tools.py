@@ -26,7 +26,7 @@ def fetch_readme(repo: str) -> dict:
 
 def propose_readme(repo: str, content: str, problems: list) -> str:
     """Ask the model for an improved README that fixes the listed problems."""
-        prompt = (
+     prompt = (
         f"Improve the README of the GitHub repo {repo}. "
         f"Fix these problems: {problems}. "
         "Keep these exact section headings: Architecture, Run locally, "
