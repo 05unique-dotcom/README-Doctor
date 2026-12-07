@@ -27,10 +27,13 @@ def fetch_readme(repo: str) -> dict:
 
 def propose_readme(repo: str, content: str, problems: list) -> str:
     """Ask the model for an improved README that fixes the listed problems."""
-    prompt = (
+        prompt = (
         f"Improve the README of the GitHub repo {repo}. "
         f"Fix these problems: {problems}. "
-        "Keep the existing facts, do not invent links or secrets. "
+        "Keep these exact section headings: Architecture, Run locally, "
+        "Configuration, Demo, License. "
+        "Use only facts present in the current README. Do not invent "
+        "tests, versions, commands, endpoints, links or secrets. "
         "Return only the full README in Markdown.\n\n" + content
     )
     r = requests.post(
