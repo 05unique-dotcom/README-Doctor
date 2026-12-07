@@ -1,43 +1,67 @@
 # README Doctor
 
-An AI agent that audits a repository's README, drafts fixes, scores them, and opens one pull request only after human approval.
+An AI‑driven agent that audits a repository’s README, drafts improvements, scores the changes, and opens **exactly one** pull request after a human approves the draft.
+
+---
 
 ## Architecture
 
-- `tools.py`: three tools (fetch README, propose improved README, open PR)
-- `mcp_server.py`: exposes the tools as an MCP server with bearer-token auth
-- `agent.py`: audits a repo, scores the draft, holds it until approval
-- `review.py`: checks a README for missing sections, demo link, leaked secrets
-- `config.py`: refuses to start in production with unsafe config; health checks
-- `app.py`: Flask UI and API (`/api/audit`, `/api/approve`, `/health`)
+- **`tools.py`** – Implements three tools: fetch the current README, propose an improved README, and open a pull request.  
+- **`mcp_server.py`** – Exposes the tools as an MCP server protected with bearer‑token authentication.  
+- **`agent.py`** – Performs the audit, calculates the review score, and waits for human approval before creating a PR.  
+- **`review.py`** – Checks a README for missing sections, a demo link, and accidental secret leakage.  
+- **`config.py`** – Validates configuration at start‑up (refuses production start with unsafe settings) and provides health‑check utilities.  
+- **`app.py`** – Flask UI and API exposing:
+  - `POST /api/audit` – start an audit  
+  - `POST /api/approve` – approve the drafted README  
+  - `GET /health` – health status  
 
-Flow: audit, review score, human approval, exactly one PR.
+**Workflow:**  
+1. Audit the repository.  
+2. Review the draft and compute a score.  
+3. Wait for human approval.  
+4. Create **one** pull request containing the improved README.
+
+---
 
 ## Run locally
 
-    pip install -r requirements.txt
-    export GROQ_API_KEY=... GITHUB_TOKEN=... MCP_AUTH_TOKEN=...
-    python app.py
+```bash
+pip install -r requirements.txt
+export GROQ_API_KEY=... GITHUB_TOKEN=... MCP_AUTH_TOKEN=...
+python app.py
+```
 
-MCP server: `uvicorn mcp_server:app`
+To start the MCP server separately:
+
+```bash
+uvicorn mcp_server:app
+```
+
+---
 
 ## Configuration
 
-| Variable | Purpose |
-| --- | --- |
-| APP_ENV | `development` (default) or `production` |
-| DEBUG | must be off in production |
-| GROQ_API_KEY | model access |
-| GITHUB_TOKEN | fine-grained token (Contents + Pull requests) |
-| MCP_AUTH_TOKEN | access token for the API and MCP server |
-| ALLOWED_ORIGINS | required in production, no `*` |
+| Variable          | Purpose                                                                 |
+|-------------------|-------------------------------------------------------------------------|
+| `APP_ENV`         | `development` (default) or `production`                                 |
+| `DEBUG`           | Must be disabled in production                                          |
+| `GROQ_API_KEY`    | API key for the language model                                          |
+| `GITHUB_TOKEN`    | Fine‑grained token with **Contents** and **Pull requests** scopes       |
+| `MCP_AUTH_TOKEN`  | Bearer token used by the API and the MCP server                         |
+| `ALLOWED_ORIGINS` | Required in production; must not be a wildcard (`*`)                  |
+
+The application refuses to start in production if any of the above are missing or unsafe.
+
+---
 
 ## Demo
 
-Live: https://readme-doctor.onrender.com/
+- **Live instance:** https://readme-doctor.onrender.com/  
+- Example end‑to‑end task: audit a repository, view the review score, approve the draft, and observe a single PR being opened.
 
-One real task end to end: audit a repo, review the score, approve, one PR opened.
+---
 
 ## License
 
-MIT
+MIT © 2024 05unique‑dotcom.
