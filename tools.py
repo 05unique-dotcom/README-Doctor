@@ -24,9 +24,10 @@ def fetch_readme(repo: str) -> dict:
     text = base64.b64decode(data["content"]).decode("utf-8")
     return {"path": data["path"], "sha": data["sha"], "content": text}
 
+
 def propose_readme(repo: str, content: str, problems: list) -> str:
     """Ask the model for an improved README that fixes the listed problems."""
-     prompt = (
+    prompt = (
         f"Improve the README of the GitHub repo {repo}. "
         f"Fix these problems: {problems}. "
         "Keep these exact section headings: Architecture, Run locally, "
@@ -43,6 +44,7 @@ def propose_readme(repo: str, content: str, problems: list) -> str:
     )
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"]
+
 
 def open_pr(repo: str, path: str, sha: str, content: str) -> str:
     """Create a branch, commit the new README, open one PR. Returns the PR URL."""
