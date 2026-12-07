@@ -34,7 +34,7 @@ MCP server: `uvicorn mcp_server:app`
 
 ## Demo
 
-Live: https://YOUR-RENDER-URL.onrender.com
+Live: https://readme-doctor.onrender.com/
 
 One real task end to end: audit a repo, review the score, approve, one PR opened.
 
